@@ -30,9 +30,9 @@ Enter query: software
 [524] What is the difference between a process and a thread?  |  https://stackoverflow.com/questions/200469/what-is-the-difference-between-a-process-and-a-thread
 [87] How is Docker different from a virtual machine?  |  https://stackoverflow.com/questions/16047306/how-is-docker-different-from-a-virtual-machine
 Enter query: hide in b*
-Suggestions:  No suggestions
+Suggestions:  ['hide in bar', 'hide in based', 'hide in be', 'hide in being', 'hide in but', 'hide in button', 'hide in buttons', 'hide in by']
 Enter query: git commit r*
-Suggestions:  No suggestions
+Suggestions:  ['git commit ran', 'git commit random', 'git commit re', 'git commit readable', 'git commit ready', 'git commit realise', 'git commit realized', 'git commit really', 'git commit rebase', 'git commit rebased']
 Enter query: git commit
 [175] What does cherry-picking a commit with Git mean?  |  https://stackoverflow.com/questions/9339429/what-does-cherry-picking-a-commit-with-git-mean
 [528] How to undo "git commit --amend" done instead of "git commit"  |  https://stackoverflow.com/questions/1459150/how-to-undo-git-commit-amend-done-instead-of-git-commit
@@ -74,7 +74,7 @@ A full-text search engine builds a word-to-ID map from the dataset. It then uses
 Stack Exchange API → page through results → skip duplicates and closed questions → clean HTML → number documents → save JSON
 ```
 
-**Searching** (`main.py`):
+**Searching** (`engine.py`):
 
 ```
 query → tokenize + stem → inverted index lookup → union → rank (matched-word importance, then BM25) → top 10 results
@@ -132,6 +132,8 @@ The autocomplete function walks down the path that matches the prefix, then expl
 
 **Checking every word instead of a fancier structure.** Comparing a word against all ~4,800 vocabulary words takes about 0.03 seconds, so a linear scan is fast enough at this size. A larger vocabulary would call for searching the trie with the edit-distance table, pruning branches that are already too far away.
 
+**One engine, many front ends.** All setup lives in a `SearchEngine` class, built once from the documents. Its `search` and `suggest` methods return plain lists and dicts instead of printing, so the command line and the web API share the same code and only differ in how they display results. `suggest` returns `{"suggestions": [...], "corrected": bool}`, so callers can tell a completion from a spelling correction.
+
 ### Data pipeline
 
 **Documents are numbered locally.** Stack Overflow question IDs arrive in vote order, not numeric order, but the index relies on increasing IDs. Each document gets its own sequential ID (1, 2, 3...), and the original question ID and link are kept as separate fields.
@@ -169,7 +171,8 @@ python -m pytest -v
 ## Project structure
 
 ```
-main.py                 # Loads data, builds the index, ranking data, and trie; runs the search loop
+main.py                 # Command-line interface: loads the data and runs the search loop
+engine.py               # SearchEngine class: builds the index, ranking data, trie, and vocabulary once; search() and suggest() return plain data
 fetch_data.py           # Fetches questions from the Stack Exchange API, cleans them, and saves them as JSON
 tokenizer.py            # Lowercases text, removes punctuation, splits into words, stems them; combines title and text
 index.py                # Builds the inverted index and the unstemmed vocabulary; AND and OR search with two-pointer intersection and union
@@ -199,7 +202,7 @@ Problems found by testing on real data:
 - [x] Filter autocomplete candidates before applying the limit, so valid multi-word suggestions aren't cut off
 - [x] Spelling correction with edit distance, so typos like `pyhton*` still find suggestions
 - [ ] Count swapped letters as one edit (Damerau-Levenshtein), so `pyhton` is 1 edit from `python`
-- [ ] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gis`
+- [ ] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gist`
 - [ ] "Did you mean" for full searches that find nothing, correcting each unknown word
 
 Bigger next steps:

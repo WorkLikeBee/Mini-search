@@ -200,6 +200,7 @@ Problems found by testing on real data:
 - [x] Spelling correction with edit distance, so typos like `pyhton*` still find suggestions
 - [ ] Count swapped letters as one edit (Damerau-Levenshtein), so `pyhton` is 1 edit from `python`
 - [ ] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gis`
+- [ ] "Did you mean" for full searches that find nothing, correcting each unknown word
 
 Bigger next steps:
 

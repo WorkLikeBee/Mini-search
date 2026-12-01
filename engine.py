@@ -31,13 +31,13 @@ class SearchEngine:
         return ret
 
     def suggest(self, query, limit=10):
-        suggestions = complete_query(query[:-1], self.trie, self.index, limit=limit)
+        suggestions = complete_query(query, self.trie, self.index, limit=limit)
         if suggestions:
             return {
                 "suggestions": suggestions,
                 "corrected": False
             }
-        corrections = correct_query(query[:-1], self.vocabs, self.index, limit=limit)
+        corrections = correct_query(query, self.vocabs, self.index, limit=limit)
 
         return {
             "suggestions": corrections,

@@ -22,7 +22,7 @@ def main():
             break
 
         if query.endswith("*"):
-            result = engine.suggest(query)
+            result = engine.suggest(query[:-1])
             label = "Did you mean: " if result["corrected"] else "Suggestions: "
             print(label, result["suggestions"] if result["suggestions"] else "No suggestions")
             continue

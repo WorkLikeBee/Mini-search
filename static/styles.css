@@ -1,0 +1,113 @@
+/* Colors in one place, so dark mode only has to change these */
+:root {
+    --bg: #ffffff;
+    --text: #1f2328;
+    --muted: #656d76;
+    --border: #d0d7de;
+    --hover: #f3f4f6;
+    --link: #0969da;
+}
+
+/* Dark mode: same variables, different values */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0d1117;
+        --text: #e6edf3;
+        --muted: #8d96a0;
+        --border: #30363d;
+        --hover: #161b22;
+        --link: #4493f8;
+    }
+}
+
+body {
+    max-width: 700px;
+    /* keep lines readable on wide screens */
+    margin: 40px auto;
+    /* auto left/right = centered */
+    padding: 0 16px;
+    /* breathing room on phones */
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Input and button side by side */
+#search-form {
+    display: flex;
+    gap: 8px;
+}
+
+#search-input {
+    flex: 1;
+    /* take all the remaining width */
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button {
+    padding: 10px 16px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Suggestions look like a dropdown */
+#suggestions {
+    list-style: none;
+    /* no bullets */
+    margin: 4px 0 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+#suggestions:empty {
+    display: none;
+    /* hide the empty box when there are no suggestions */
+}
+
+#suggestions li {
+    padding: 8px 12px;
+    cursor: pointer;
+    /* hand cursor: tells users it's clickable */
+}
+
+#suggestions li:hover {
+    background: var(--hover);
+}
+
+#suggest-label {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-style: italic;
+}
+
+/* Results */
+#results {
+    margin-top: 24px;
+    padding-left: 20px;
+}
+
+#results li {
+    margin-bottom: 14px;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    margin-top: 48px;
+    font-size: 13px;
+    color: var(--muted);
+}

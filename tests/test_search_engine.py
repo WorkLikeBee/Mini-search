@@ -1,6 +1,6 @@
-from tokenizer import tokenize, use_stemming
-from index import build_index, search_query, intersect, union, search_query_any
-from ranking import build_term_counts, compute_idf, rank_results, build_doc_lengths
+from search_engine.tokenizer import tokenize, use_stemming
+from search_engine.index import build_index, search_query, intersect, union, search_query_any
+from search_engine.ranking import build_term_counts, compute_idf, rank_results, build_doc_lengths
 import math
 
 def test_tokenize_lower_words():

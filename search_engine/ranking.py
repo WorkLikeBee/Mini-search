@@ -1,5 +1,5 @@
 import math
-from tokenizer import tokenize,searchable_text
+from search_engine.tokenizer import tokenize,searchable_text
 
 def compute_idf(word, index, total_docs):
     df = len(index.get(word, []))

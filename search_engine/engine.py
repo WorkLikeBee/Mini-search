@@ -1,7 +1,7 @@
-from index import build_index, search_query_any, build_vocab
-from ranking import build_term_counts, rank_results, build_doc_lengths
-from trie import Trie, complete_query
-from spelling import correct_query
+from search_engine.index import build_index, search_query_any, build_vocab
+from search_engine.ranking import build_term_counts, rank_results, build_doc_lengths
+from search_engine.trie import Trie, complete_query
+from search_engine.spelling import correct_query
 
 class SearchEngine:
     def __init__(self, documents):

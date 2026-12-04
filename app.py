@@ -1,6 +1,7 @@
 from fastapi import FastAPI
-from engine import SearchEngine
+from search_engine.engine import SearchEngine
 from main import load_document
+from fastapi.staticfiles import StaticFiles
 
 documents = load_document("data_stackoverflow.json")
 engine = SearchEngine(documents)
@@ -14,3 +15,5 @@ def search(q: str, limit: int = 10):
 @app.get("/suggest")
 def suggest(q: str, limit: int = 10):
     return engine.suggest(q, limit)
+
+app.mount("/", StaticFiles(directory="static", html=True), name="static")

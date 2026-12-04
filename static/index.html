@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Stack Overflow</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Mini-search</h1>
+
+    <form id="search-form">
+        <input id ="search-input" type="text" placeholder="Search Stack Overflow questions..." autocomplete="off">
+        <button type="submit">Search</button>
+    </form>
+
+    <p id="suggest-label"></p>
+    <ul id="sugesstions"></ul>
+
+    <ol id="results"></ol>
+
+    <footer>
+        Data from <a href="https://stackoverflow.com">Stack Overflow</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

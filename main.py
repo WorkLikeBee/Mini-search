@@ -1,5 +1,5 @@
 import json
-from engine import SearchEngine
+from search_engine.engine import SearchEngine
 
 
 

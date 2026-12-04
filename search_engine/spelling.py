@@ -1,5 +1,5 @@
-from tokenizer import tokenize
-from index import search_query
+from search_engine.tokenizer import tokenize
+from search_engine.index import search_query
 
 def correct_query(query, vocab, index, limit=10):
     """Suggest close spellings of the last word, keeping the earlier words."""

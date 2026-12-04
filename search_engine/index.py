@@ -1,4 +1,4 @@
-from tokenizer import tokenize, searchable_text
+from search_engine.tokenizer import tokenize, searchable_text
 
 def build_index(documents):
     """Map each word to a sorted list of the IDs of documents containing it."""

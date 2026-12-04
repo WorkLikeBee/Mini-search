@@ -1,5 +1,5 @@
-from spelling import edit_distance, correct_query
-from index import build_index, build_vocab
+from search_engine.spelling import edit_distance, correct_query
+from search_engine.index import build_index, build_vocab
 
 
 # ---------- edit_distance ----------

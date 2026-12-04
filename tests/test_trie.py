@@ -1,5 +1,5 @@
-from trie import Trie, complete_query
-from index import build_index, build_vocab
+from search_engine.trie import Trie, complete_query
+from search_engine.index import build_index, build_vocab
 
 def test_insert_mark_end_of_word():
     t = Trie()

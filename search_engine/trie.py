@@ -1,6 +1,6 @@
-from trie_node import TrieNode
-from tokenizer import tokenize
-from index import search_query
+from search_engine.trie_node import TrieNode
+from search_engine.tokenizer import tokenize
+from search_engine.index import search_query
 
 class Trie:
     def __init__(self):

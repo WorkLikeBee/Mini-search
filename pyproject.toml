@@ -14,3 +14,11 @@ dev = [
 
 [tool.fastapi]
 entrypoint = "app:app"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["search_engine"]
+py-modules = ["app", "main", "fetch_data"]

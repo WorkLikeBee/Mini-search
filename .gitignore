@@ -2,6 +2,8 @@
 *.pyc
 __pycache__/
 *.json
+!data_stackoverflow.json
+
 raw_sample.json
 
 .pytest_cache/

@@ -33,7 +33,7 @@ def main():
             continue
 
         for doc in results:
-            print(f"[{doc["id"]}] {doc["title"]}  |  {doc["link"]}")
+            print(f"[{doc['id']}] {doc['title']}  |  {doc['link']}")
 
 if __name__ == "__main__":
     main()

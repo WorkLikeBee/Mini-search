@@ -1,5 +1,7 @@
 # Mini-search
 
+**Live demo:** https://mini-search-engine.fastapicloud.dev
+
 A full-text search engine built from scratch in Python, with BM25 ranking and trie-based autocomplete, searching about 900 of the most-voted Stack Overflow questions.
 
 ## Background
@@ -65,6 +67,7 @@ A full-text search engine builds a word-to-ID map from the dataset. It then uses
 - Searches both question titles and text
 - Case-insensitive search and punctuation handling
 - Simple suffix stemming, so `sort`, `sorted`, and `sorting` match each other
+- Web search page with live suggestions as you type, deployed on FastAPI Cloud
 
 ## How it works
 
@@ -84,6 +87,8 @@ query → tokenize + stem → inverted index lookup → union → rank (matched-
 2. **Inverted index:** build a word-to-ID map covering each document's title and text
 3. **Combine:** find every document that contains at least one query word
 4. **Rank:** sort by the combined importance (IDF) of the query words each document contains, then by BM25 score, and show the top 10
+
+**Web app** (`app.py`, `static/`): FastAPI serves the search page and two JSON routes, `GET /search?q=` and `GET /suggest?q=`. As the user types, the page waits 200 ms after the last keystroke (a debounce) before calling `/suggest`, so typing a word sends one request instead of one per letter, and responses for outdated input are ignored.
 
 **Autocomplete:** the trie is a data structure built from nodes. Each node has a map of its children and a boolean that marks whether the path to it spells a complete word. A node can be the end of a word and still have children: "data" is a complete word, but it continues into "database" and "dataset." The trie has two main functions: insert a word, and autocomplete a prefix to give suggestions.
 The autocomplete function walks down the path that matches the prefix, then explores every path below it in alphabetical order, collects each complete word it finds (up to a limit), and returns the suggestions in a list. For a multi-word query, only the last word is completed, and a suggestion is kept only if all of its words appear together in at least one document. The trie holds real words, not stems. When a suggestion is searched, it is stemmed like any other query.
@@ -128,7 +133,7 @@ The autocomplete function walks down the path that matches the prefix, then expl
 
 **Edit limit scales with word length.** Short words allow 1 edit and longer words allow 2. With 2 edits, a 3-letter typo like `gti` matched 47 words (`api`, `btw`, `etc`...); with 1 edit it matches 2. Longer words need the extra edit, because a common typo like `pyhton` (two swapped letters) is 2 edits from `python`.
 
-**Spelling correction is a fallback, in its own function.** `correct_query` only runs when `complete_query` finds nothing, so normal prefix suggestions stay fast. Keeping them separate also lets `main.py` show corrections as "Did you mean" instead of mixing them in with completions.
+**Spelling correction is a fallback, in its own function.** `correct_query` only runs when `complete_query` finds nothing, so normal prefix suggestions stay fast. Keeping them separate also lets the command line and the web page show corrections as "Did you mean" instead of mixing them in with completions.
 
 **Checking every word instead of a fancier structure.** Comparing a word against all ~4,800 vocabulary words takes about 0.03 seconds, so a linear scan is fast enough at this size. A larger vocabulary would call for searching the trie with the edit-distance table, pruning branches that are already too far away.
 
@@ -146,6 +151,20 @@ The autocomplete function walks down the path that matches the prefix, then expl
 
 **Duplicates skipped across pages.** Vote counts can change while paging, so a question can move from one page to the next and appear twice. A set of seen question IDs skips repeats in O(1) per question.
 
+### Web app
+
+**Engine built once at startup.** `app.py` creates one `SearchEngine` when the server starts. Building the index, trie, and term counts takes far longer than answering a query, so doing it per request would rebuild everything on every keystroke.
+
+**Results rendered with `textContent`, not `innerHTML`.** Question titles come from a real website and are HTML-decoded during cleaning, so a title can contain text like `<script>`. Inserting it as text means the browser shows it instead of running it, which prevents cross-site scripting (XSS).
+
+**Data committed with the code.** The ~500 KB dataset is in the repo, so the deployed app starts instantly and doesn't spend API quota every time the server restarts. The content is CC BY-SA, which allows redistribution with attribution.
+
+### Deployment
+
+**Entrypoint set in `pyproject.toml`.** The `[tool.fastapi]` table has `entrypoint = "app:app"`, which tells the `fastapi` CLI (and FastAPI Cloud) where the app lives. Without it, the deploy has to guess which file to run.
+
+**Packages listed explicitly.** `[tool.setuptools]` names `packages = ["search_engine"]` and `py-modules = ["app", "main", "fetch_data"]` instead of relying on auto-discovery. With several top-level folders (`static/`, `tests/`, `search_engine/`), auto-discovery refuses to build because it can't tell which are packages. Listing them makes the build predictable: only the engine package and the three top-level scripts are installed as Python code, while `static/` and the data file are served as plain files.
+
 ## Getting started
 
 ```bash
@@ -154,13 +173,22 @@ cd Mini-search
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python fetch_data.py             # downloads ~900 questions (uses 10 of the API's 300 free daily requests)
 python main.py
 ```
 
 - Type a query to search, e.g. `python`
 - End a query with `*` for suggestions, e.g. `py*`
 - Type `q` to quit
+
+Optional: `python fetch_data.py` downloads a fresh copy of the questions (10 of the API's 300 free daily requests). This replaces the included data, so results may differ from the demo, since vote counts change over time and so do the IDs.
+
+To run the web version locally instead of the command line:
+
+```bash
+fastapi dev
+```
+
+Then open the address it prints (usually http://127.0.0.1:8000).
 
 Run the tests:
 
@@ -184,14 +212,17 @@ Mini-search/
 ├── tests/
 │   ├── test_search_engine.py  # Tokenizer, search, and ranking
 │   ├── test_trie.py           # Trie and autocomplete
-│   └── test_spelling.py       # Edit distance and spelling correction
+│   ├── test_spelling.py       # Edit distance and spelling correction
+│   └── test_app.py            # Web API routes
 ├── app.py                  # Web API (FastAPI)
+├── static/                 # Search page: index.html, styles.css, scripts.js, icon.png
 ├── main.py                 # Command-line interface: loads the data and runs the search loop
 ├── fetch_data.py           # Fetches questions from the Stack Exchange API, cleans them, and saves them as JSON
+├── pyproject.toml          # Dependencies, FastAPI entrypoint, and packages to deploy
 ├── pytest.ini
 ├── requirements.txt
 ├── README.md
-└── data_stackoverflow.json # Generated by fetch_data.py (not committed)
+└── data_stackoverflow.json # ~900 questions, committed so the deployed app has its data
 ```
 
 ## Roadmap
@@ -216,7 +247,7 @@ Problems found by testing on real data:
 
 Bigger next steps:
 
-- [ ] Web API and search page
+- [x] Web API and search page
 - [ ] Rewrite the index core in C and benchmark it against Python
 
 ## Data attribution

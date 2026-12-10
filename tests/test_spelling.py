@@ -58,9 +58,16 @@ def test_correct_query_closest_word_first():
     assert correct_query("recusion", vocab, index) == ["recursion", "revision"]
 
 def test_correct_query_ties_are_alphabetical():
-    docs = [{"id": 1, "title": "x", "text": "git gist"},
-            {"id": 2, "title": "x", "text": "git"},
-            {"id": 3, "title": "x", "text": "git"}]
+    docs = [{"id": 1, "title": "x", "text": "git gist"}]
+    index, vocab = make_index_and_vocab(docs)
+    assert correct_query("gitt", vocab, index) == ["gist", "git"]
+
+def test_correct_query_common_word_wins_tie():
+    docs = [
+        {"id": 1, "title": "x", "text": "git"},
+        {"id": 2, "title": "y", "text": "git"},
+        {"id": 3, "title": "z", "text": "git gist"},
+    ]
     index, vocab = make_index_and_vocab(docs)
     assert correct_query("gitt", vocab, index) == ["git", "gist"]
 

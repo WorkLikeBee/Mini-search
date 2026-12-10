@@ -205,7 +205,7 @@ Mini-search/
 │   ├── engine.py           # SearchEngine class: builds the index, ranking data, trie, and vocabulary once; search() and suggest() return plain data
 │   ├── index.py            # Inverted index and unstemmed vocabulary; AND and OR search with two-pointer intersection and union
 │   ├── ranking.py          # Term counts, document lengths, IDF, and ranking by matched-word importance then BM25
-│   ├── spelling.py         # Levenshtein edit distance and spelling correction for the last query word
+│   ├── spelling.py         # Damerau-Levenshtein (OSA) edit distance and spelling correction for the last query word
 │   ├── tokenizer.py        # Lowercases text, removes punctuation, splits into words, stems them; combines title and text
 │   ├── trie.py             # Trie with insert, limited prefix autocomplete, and multi-word query completion
 │   └── trie_node.py        # A single trie node (children and end-of-word marker)

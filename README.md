@@ -93,7 +93,7 @@ query → tokenize + stem → inverted index lookup → union → rank (matched-
 **Autocomplete:** the trie is a data structure built from nodes. Each node has a map of its children and a boolean that marks whether the path to it spells a complete word. A node can be the end of a word and still have children: "data" is a complete word, but it continues into "database" and "dataset." The trie has two main functions: insert a word, and autocomplete a prefix to give suggestions.
 The autocomplete function walks down the path that matches the prefix, then explores every path below it in alphabetical order, collects each complete word it finds (up to a limit), and returns the suggestions in a list. For a multi-word query, only the last word is completed, and a suggestion is kept only if all of its words appear together in at least one document. The trie holds real words, not stems. When a suggestion is searched, it is stemmed like any other query.
 
-**Spelling correction:** when autocomplete finds nothing, the last word is compared against every word in the vocabulary using Damerau-Levenshtein edit distance (the Optimal String Alignment version): the fewest single-letter inserts, deletes, substitutions, and transpositions (swapping two neighboring letters) that turn one word into the other. It is computed with dynamic programming: a table where each cell holds the distance between two prefixes, built from its three neighbors (diagonal, above, and left), plus the cell two steps back diagonally when the last two letters are swapped. Close words are sorted by distance, then alphabetically, and kept only if the full phrase still finds a document.
+**Spelling correction:** when autocomplete finds nothing, the last word is compared against every word in the vocabulary using Damerau-Levenshtein edit distance (the Optimal String Alignment version): the fewest single-letter inserts, deletes, substitutions, and transpositions (swapping two neighboring letters) that turn one word into the other. It is computed with dynamic programming: a table where each cell holds the distance between two prefixes, built from its three neighbors (diagonal, above, and left), plus the cell two steps back diagonally when the last two letters are swapped. Close words are sorted by distance, then by how many questions contain the word, then alphabetically, and kept only if the full phrase still finds a document.
 
 ## Design decisions
 
@@ -132,6 +132,8 @@ The autocomplete function walks down the path that matches the prefix, then expl
 **Suggestions are stricter than search.** Search uses OR so it always tries to return something useful, but multi-word suggestions use AND: a suggestion is only shown if all of its words appear together in at least one document, so it never leads to a phrase that finds nothing.
 
 **Edit limit scales with word length.** Short words allow 1 edit and longer words allow 2. With 2 edits, a 3-letter typo like `gti` matched 47 words (`api`, `btw`, `etc`...); with 1 edit it matches 2. Longer words need the extra edit, because a common typo like `phyton` is 2 edits from `python`.
+
+**Ties broken by document frequency.** When two corrections are equally close, the one that appears in more questions comes first, so `gitt` suggests `git` before `gist`. The sort key is `(distance, -document_frequency, word)`: distance always wins, the negative frequency puts common words first, and alphabetical order is the last tiebreaker. Document frequency comes straight from the inverted index (the length of the word's posting list, looked up by its stem), so it needs no extra data.
 
 **Spelling correction is a fallback, in its own function.** `correct_query` only runs when `complete_query` finds nothing, so normal prefix suggestions stay fast. Keeping them separate also lets the command line and the web page show corrections as "Did you mean" instead of mixing them in with completions.
 
@@ -241,7 +243,7 @@ Problems found by testing on real data:
 - [x] Filter autocomplete candidates before applying the limit, so valid multi-word suggestions aren't cut off
 - [x] Spelling correction with edit distance, so typos like `pyhton*` still find suggestions
 - [x] Count swapped letters as one edit (Damerau-Levenshtein), so `pyhton` is 1 edit from `python`
-- [ ] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gist`
+- [x] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gist`
 - [ ] "Did you mean" for full searches that find nothing, correcting each unknown word
 - [ ] Keep programming-language names like `c#`, `c++`, and `.net` as single tokens
 

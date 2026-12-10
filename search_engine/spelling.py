@@ -1,4 +1,4 @@
-from search_engine.tokenizer import tokenize
+from search_engine.tokenizer import tokenize, use_stemming
 from search_engine.index import search_query
 
 def correct_query(query, vocab, index, limit=10):
@@ -16,13 +16,14 @@ def correct_query(query, vocab, index, limit=10):
     for word in vocab:
         distance = edit_distance(last, word)
         if distance <= max_distance:
-            distance_to_word.append((distance, word))
+            frequency = len(index.get(use_stemming(word), []))
+            distance_to_word.append((distance, -frequency, word))
 
     def check_query(phrase):
         return bool(search_query(phrase, index))
 
     results = []
-    for distance, word in sorted(distance_to_word):
+    for _, _, word in sorted(distance_to_word):
         phrase = " ".join(kept + [word])
         if check_query(phrase):
             results.append(phrase)

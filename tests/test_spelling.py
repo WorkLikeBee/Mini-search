@@ -58,9 +58,11 @@ def test_correct_query_closest_word_first():
     assert correct_query("recusion", vocab, index) == ["recursion", "revision"]
 
 def test_correct_query_ties_are_alphabetical():
-    docs = [{"id": 1, "title": "x", "text": "git gist"}]
+    docs = [{"id": 1, "title": "x", "text": "git gist"},
+            {"id": 2, "title": "x", "text": "git"},
+            {"id": 3, "title": "x", "text": "git"}]
     index, vocab = make_index_and_vocab(docs)
-    assert correct_query("gitt", vocab, index) == ["gist", "git"]
+    assert correct_query("gitt", vocab, index) == ["git", "gist"]
 
 def test_correct_query_short_word_allows_one_edit():
     docs = [{"id": 1, "title": "x", "text": "gt gui git anti"}]

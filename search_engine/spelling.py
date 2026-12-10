@@ -47,9 +47,13 @@ def edit_distance(a, b):
             diagonal = dp[i-1][j-1]
             above = dp[i-1][j]
             left = dp[i][j-1]
+
             if a[j-1] == b[i-1]:
                 dp[i][j] = diagonal
             else:
                 dp[i][j] = (1 + min(diagonal, above, left))
+
+            if i>=2 and j>=2 and a[j-2:j][::-1] == b[i-2:i]:
+                dp[i][j] = min(dp[i][j], dp[i-2][j-2] + 1)
 
     return dp[-1][-1]

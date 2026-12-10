@@ -32,10 +32,14 @@ def test_edit_distance_different_lengths():
 def test_edit_distance_is_symmetric():
     assert edit_distance("sunny", "supernatural") == edit_distance("supernatural", "sunny")
 
-def test_edit_distance_swap_costs_two():
-    # plain Levenshtein has no "swap" operation
-    assert edit_distance("pyhton", "python") == 2
+def test_edit_distance_swap_costs_one():
+    assert edit_distance("pyhton", "python") == 1
 
+def test_edit_distance_swap_simple_case():
+    assert edit_distance("ab","ba") == 1
+
+def test_edit_distance_swap_general():
+    assert edit_distance("abcd", "abdc") == 1
 
 # ---------- correct_query ----------
 
@@ -61,8 +65,7 @@ def test_correct_query_ties_are_alphabetical():
 def test_correct_query_short_word_allows_one_edit():
     docs = [{"id": 1, "title": "x", "text": "gt gui git anti"}]
     index, vocab = make_index_and_vocab(docs)
-    # git and anti are 2 edits from gti, too far for a 3-letter word
-    assert correct_query("gti", vocab, index) == ["gt", "gui"]
+    assert correct_query("gti", vocab, index) == ["git","gt", "gui"]
 
 def test_correct_query_keeps_earlier_words():
     docs = [{"id": 1, "title": "x", "text": "javascript array"}]

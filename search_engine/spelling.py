@@ -4,7 +4,6 @@ from search_engine.index import search_query
 def correct_query(query, vocab, index, limit=10):
     """Suggest close spellings of the last word, keeping the earlier words."""
     tokens = tokenize(query, False)
-    distance_to_word = []
 
     if not tokens:
         return []
@@ -12,18 +11,13 @@ def correct_query(query, vocab, index, limit=10):
     kept = tokens[:-1]
     last = tokens[-1]
 
-    max_distance = 1 if len(last) <= 4 else 2
-    for word in vocab:
-        distance = edit_distance(last, word)
-        if distance <= max_distance:
-            frequency = len(index.get(use_stemming(word), []))
-            distance_to_word.append((distance, -frequency, word))
+    distance_list = build_distance_list(last, vocab, index)
 
     def check_query(phrase):
         return bool(search_query(phrase, index))
 
     results = []
-    for _, _, word in sorted(distance_to_word):
+    for _, _, word in distance_list:
         phrase = " ".join(kept + [word])
         if check_query(phrase):
             results.append(phrase)
@@ -31,6 +25,29 @@ def correct_query(query, vocab, index, limit=10):
                 break
 
     return results
+
+def best_correction(word, vocab, index):
+    """Return the word if it's known, otherwise its closest known spelling,
+or the word unchanged if nothing is close enough."""
+    if use_stemming(word) in index:
+        return word
+
+    distance_list = build_distance_list(word, vocab, index)
+    if distance_list:
+        return distance_list[0][2]
+    else:
+        return word
+
+def build_distance_list(word, vocab, index):
+    distance_to_word = []
+    max_distance = 1 if len(word) <= 4 else 2
+    for candidate in vocab:
+        distance = edit_distance(word, candidate)
+        if distance <= max_distance:
+            frequency = len(index.get(use_stemming(candidate), []))
+            distance_to_word.append((distance, -frequency, candidate))
+
+    return sorted(distance_to_word)
 
 def edit_distance(a, b):
     length_a = len(a)

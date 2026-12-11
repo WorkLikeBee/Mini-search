@@ -3,6 +3,7 @@ const input = document.getElementById("search-input");
 const results = document.getElementById("results");
 const suggestions = document.getElementById("suggestions");
 const suggestLabel = document.getElementById("suggest-label");
+const searchNote = document.getElementById("search-note");
 
 let timer;
 
@@ -15,6 +16,7 @@ form.addEventListener("submit", async (event) => {
     event.preventDefault();
     suggestions.textContent = "";
     suggestLabel.textContent = "";
+    searchNote.textContent = "";
     const q = input.value.trim();
     if (!q) return;
 
@@ -29,6 +31,10 @@ form.addEventListener("submit", async (event) => {
         results.appendChild(li);
     }
     else{
+        if (data.query_is_changed === true) {
+            searchNote.textContent = `Showing results for "${data.query}"`;
+        }
+
         for (const doc of data.results) {
             const li = document.createElement("li");
             const a = document.createElement("a");

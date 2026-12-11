@@ -1,7 +1,9 @@
 from search_engine.tokenizer import tokenize, use_stemming
 from search_engine.index import build_index, search_query, intersect, union, search_query_any
 from search_engine.ranking import build_term_counts, compute_idf, rank_results, build_doc_lengths
+from search_engine.engine import SearchEngine
 import math
+import json
 
 def test_tokenize_lower_words():
     text = "Hello World"
@@ -246,3 +248,30 @@ def test_rank_results_rare_word_beats_common_words():
 
     result = rank_results(matches, "rare common other", term_counts, index, len(docs), doc_lengths, avg_length)
     assert result[0] == 1
+
+# ------------------------
+
+def build_search_engine():
+    def load_document(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    documents = load_document("./data_stackoverflow.json")
+    engine = SearchEngine(documents)
+    return engine
+
+def test_correct_search_with_none_in_index():
+    engine = build_search_engine()
+    assert engine.correct_search("pyhton tutorial") == "python tutorial"
+
+def test_correct_search_with_one_in_index():
+    engine = build_search_engine()
+    assert engine.correct_search("python") == None
+
+def test_correct_search_empty_query():
+    engine = build_search_engine()
+    assert engine.correct_search("") == None
+
+def test_correct_search_with_no_typos():
+    engine = build_search_engine()
+    assert engine.correct_search("Python, Flask") == None

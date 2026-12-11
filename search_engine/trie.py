@@ -55,4 +55,3 @@ def complete_query(query, trie, index, limit=10):
         return bool(search_query(" ".join(kept + [word]), index))
 
     return [" ".join(kept + [word]) for word in trie.autocomplete(last, limit = limit, is_valid = check_query)]
-

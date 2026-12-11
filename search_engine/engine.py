@@ -1,7 +1,8 @@
 from search_engine.index import build_index, search_query_any, build_vocab
 from search_engine.ranking import build_term_counts, rank_results, build_doc_lengths
 from search_engine.trie import Trie, complete_query
-from search_engine.spelling import correct_query
+from search_engine.tokenizer import tokenize
+from search_engine.spelling import correct_query, best_correction
 
 class SearchEngine:
     def __init__(self, documents):
@@ -29,6 +30,19 @@ class SearchEngine:
             })
 
         return ret
+
+    def correct_search(self, query):
+        tokens = tokenize(query, False)
+        best_query = []
+        for word in tokens:
+            word = best_correction(word, self.vocabs, self.index)
+            best_query.append(word)
+
+        corrected_query = " ".join(best_query)
+        if best_query == tokens:
+            return None
+        else:
+            return corrected_query
 
     def suggest(self, query, limit=10):
         suggestions = complete_query(query, self.trie, self.index, limit=limit)

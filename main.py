@@ -29,8 +29,14 @@ def main():
 
         results = engine.search(query)
         if not results:
-            print("Result not found")
-            continue
+            corrected_query = engine.correct_search(query)
+            if corrected_query is not None:
+                print(f'Showing results for "{corrected_query}"')
+                results = engine.search(corrected_query)
+
+            else:
+                print("Result not found")
+                continue
 
         for doc in results:
             print(f"[{doc['id']}] {doc['title']}  |  {doc['link']}")

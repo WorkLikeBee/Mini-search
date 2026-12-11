@@ -8,6 +8,7 @@ def test_search_returns_results():
     assert response.status_code == 200
     data =response.json()
     assert data["query"] == "python"
+    assert data["original_query"] == "python"
     assert len(data["results"]) > 0
 
 
@@ -21,6 +22,16 @@ def test_search_no_match_returns_empty():
     response = client.get("/search", params={"q": "zzzz"})
     assert response.status_code == 200
     assert response.json()["results"] == []
+
+
+def test_search_corrects_typo():
+    response = client.get("/search", params={"q": "pyhton"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["query_is_changed"] is True
+    assert data["query"] == "python"
+    assert data["original_query"] == "pyhton"
+    assert data["results"] != []
 
 
 def test_suggest_corrects_typo():

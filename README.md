@@ -95,6 +95,8 @@ The autocomplete function walks down the path that matches the prefix, then expl
 
 **Spelling correction:** when autocomplete finds nothing, the last word is compared against every word in the vocabulary using Damerau-Levenshtein edit distance (the Optimal String Alignment version): the fewest single-letter inserts, deletes, substitutions, and transpositions (swapping two neighboring letters) that turn one word into the other. It is computed with dynamic programming: a table where each cell holds the distance between two prefixes, built from its three neighbors (diagonal, above, and left), plus the cell two steps back diagonally when the last two letters are swapped. Close words are sorted by distance, then by how many questions contain the word, then alphabetically, and kept only if the full phrase still finds a document.
 
+**Full-search correction:** when `/search` finds nothing, the engine corrects every word of the query and searches again. The response keeps both versions: `query` is the text that was actually searched, `original_query` is what the user typed, and `query_is_changed` says whether they differ. This lets the page show "Showing results for python" and later offer "Search instead for pyhton".
+
 ## Design decisions
 
 ### Search engine
@@ -140,6 +142,8 @@ The autocomplete function walks down the path that matches the prefix, then expl
 **Checking every word instead of a fancier structure.** Comparing a word against all ~4,800 vocabulary words takes about 0.03 seconds, so a linear scan is fast enough at this size. A larger vocabulary would call for searching the trie with the edit-distance table, pruning branches that are already too far away.
 
 **One engine, many front ends.** All setup lives in a `SearchEngine` class, built once from the documents. Its `search` and `suggest` methods return plain lists and dicts instead of printing, so the command line and the web API share the same code and only differ in how they display results. `suggest` returns `{"suggestions": [...], "corrected": bool}`, so callers can tell a completion from a spelling correction.
+
+**Correction only runs when a search finds nothing.** Because search is OR-style, a query with one typo and one real word, like `pyhton tutorial`, still matches documents containing `tutorial`, so it is never corrected and the user sees results that ignore `pyhton`. Correcting only on empty results avoids rewriting queries that already work, at the cost of missing those partial typos. Correcting any unknown word would catch them, but a correctly spelled word that simply doesn't appear in the ~900 questions (like `kubernetes`) would also be "corrected" into some nearby word that does.
 
 ### Data pipeline
 
@@ -244,7 +248,7 @@ Problems found by testing on real data:
 - [x] Spelling correction with edit distance, so typos like `pyhton*` still find suggestions
 - [x] Count swapped letters as one edit (Damerau-Levenshtein), so `pyhton` is 1 edit from `python`
 - [x] Break spelling ties by how common a word is, so `gitt` suggests `git` before `gist`
-- [ ] "Did you mean" for full searches that find nothing, correcting each unknown word
+- [x] Correct full searches that find nothing, word by word, and keep the original query in the `/search` response so the page can offer "Search instead for..."
 - [ ] Keep programming-language names like `c#`, `c++`, and `.net` as single tokens
 
 Bigger next steps:
